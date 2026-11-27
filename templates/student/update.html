@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}កែប្រែព័ត៌មាននិស្សិត | BBU Student Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-card {
+        background: #ffffff;
+        border: 1px solid #e6ecf5;
+        border-radius: 18px;
+        box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+    }
+
+    .form-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #1d4ed8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    .form-control,
+    .form-select {
+        border-color: #dce3ee;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13.5px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.12);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">កែប្រែព័ត៌មាននិស្សិត (Update Student)</h4>
+            <p class="text-muted small mb-0">
+                កែសម្រួលព័ត៌មាននិស្សិត <strong>{{ student.student_id }}</strong> ក្នុង Database
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'student_list' %}" class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3">
+                <i class="fa-solid fa-arrow-left me-1"></i> ត្រឡប់ទៅបញ្ជីនិស្សិត
+            </a>
+        </div>
+    </div>
+
+    <div class="register-card p-4 p-md-5">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-section-title">
+                <i class="fa-solid fa-id-card me-1"></i> ព័ត៌មានផ្ទាល់ខ្លួននិស្សិត
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label">Student ID <span class="text-danger">*</span></label>
+                    <input type="text"
+                           name="student_id"
+                           class="form-control font-mono-tech"
+                           value="{{ student.student_id }}"
+                           required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">ឈ្មោះខ្មែរ (name_kh) <span class="text-danger">*</span></label>
+                    <input type="text"
+                           name="name_kh"
+                           class="form-control"
+                           value="{{ student.name_kh }}"
+                           required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">ឈ្មោះអង់គ្លេស (name_en) <span class="text-danger">*</span></label>
+                    <input type="text"
+                           name="name_en"
+                           class="form-control"
+                           value="{{ student.name_en }}"
+                           required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">ភេទ (gender) <span class="text-danger">*</span></label>
+                    <select name="gender" class="form-select" required>
+                        <option value="Male" {% if student.gender == 'Male' or student.gender == 'M' or student.gender == 'ប្រុស' %}selected{% endif %}>Male (ប្រុស)</option>
+                        <option value="Female" {% if student.gender == 'Female' or student.gender == 'F' or student.gender == 'ស្រី' %}selected{% endif %}>Female (ស្រី)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">ថ្ងៃខែឆ្នាំកំណើត (date_of_birth) <span class="text-danger">*</span></label>
+                    <input type="date"
+                           name="date_of_birth"
+                           class="form-control"
+                           value="{{ student.date_of_birth|date:'Y-m-d' }}"
+                           required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">លេខទូរស័ព្ទ (phone) <span class="text-danger">*</span></label>
+                    <input type="text"
+                           name="phone"
+                           class="form-control font-mono-tech"
+                           value="{{ student.phone }}"
+                           required>
+                </div>
+            </div>
+
+            <div class="form-section-title">
+                <i class="fa-solid fa-graduation-cap me-1"></i> ព័ត៌មានសិក្សា និងទីលំនៅ
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="majorSelect">ជំនាញ (major) <span class="text-danger">*</span></label>
+                    <select id="majorSelect" name="major" class="form-select" required>
+                        <option value="Computer Science" {% if student.major == 'Computer Science' %}selected{% endif %}>Computer Science (វិទ្យាសាស្ត្រកុំព្យូទ័រ)</option>
+                        <option value="Information Technology" {% if student.major == 'Information Technology' %}selected{% endif %}>Information Technology (បច្ចេកវិទ្យាព័ត៌មាន)</option>
+                        <option value="Software Engineering" {% if student.major == 'Software Engineering' %}selected{% endif %}>Software Engineering (វិស្វកម្មសូហ្វវែរ)</option>
+                        <option value="Accounting" {% if student.major == 'Accounting' %}selected{% endif %}>Accounting (គណនេយ្យ)</option>
+                        <option value="Finance and Banking" {% if student.major == 'Finance and Banking' %}selected{% endif %}>Finance and Banking (ហិរញ្ញវត្ថុ និងធនាគារ)</option>
+                        <option value="Management" {% if student.major == 'Management' %}selected{% endif %}>Management (គ្រប់គ្រង)</option>
+                        <option value="Marketing" {% if student.major == 'Marketing' %}selected{% endif %}>Marketing (ទីផ្សារ)</option>
+                        <option value="English Language" {% if student.major == 'English Language' %}selected{% endif %}>English Language (ភាសាអង់គ្លេស)</option>
+                        <option value="Law" {% if student.major == 'Law' %}selected{% endif %}>Law (នីតិសាស្ត្រ)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">ខេត្ត/រាជធានី (province) <span class="text-danger">*</span></label>
+                    <input type="text"
+                           name="province"
+                           class="form-control"
+                           value="{{ student.province }}"
+                           required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">GPA (0.00 - 4.00) <span class="text-danger">*</span></label>
+                    <input type="number"
+                           step="0.01"
+                           min="0"
+                           max="4"
+                           name="gpa"
+                           class="form-control font-mono-tech"
+                           value="{{ student.gpa }}"
+                           required>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a href="{% url 'student_list' %}" class="btn btn-light border px-4 py-2 rounded-3">
+                    បោះបង់
+                </a>
+                <button type="submit" class="btn btn-primary px-4 py-2 rounded-3 fw-semibold">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> រក្សាទុកការកែប្រែ
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+```[cite: 6, 11]
+
+---
+
+### ៦. ជំហានរត់ Migration និង Push ឡើង GitHub / Render
+
+1. ក្នុង terminal នៃគម្រោង (ជាមួយ `venv`):
+   ```bash
+   python manage.py makemigrations
+   python manage.py migrate
