@@ -53,7 +53,7 @@
     }
 
     .student-page .student-table {
-        min-width: 1200px;
+        min-width: 1280px;
         margin-bottom: 0;
     }
 
@@ -224,6 +224,15 @@
         </div>
     </div>
 
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show rounded-3 small mb-3" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
     <!-- Table Controls -->
     <div class="directory-card p-3 mb-3">
         <div class="row align-items-center g-3">
@@ -282,6 +291,7 @@
                         <th>រាជធានី/ខេត្ត</th>
                         <th class="text-center">GPA</th>
                         <th>លេខទូរស័ព្ទ</th>
+                        <th class="text-center">សកម្មភាព</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -294,10 +304,10 @@
                             <span class="student-id">{{ student.student_id }}</span>
                         </td>
                         <td class="fw-bold text-dark">
-                            {{ student.khmer_name }}
+                            {{ student.name_kh|default:student.khmer_name }}
                         </td>
                         <td class="text-secondary">
-                            {{ student.english_name }}
+                            {{ student.name_en|default:student.english_name }}
                         </td>
                         <td class="text-center">
                             {% if student.gender == 'M' or student.gender == 'Male' or student.gender == 'ប្រុស' %}
@@ -323,7 +333,7 @@
                         </td>
                         <td class="text-secondary">
                             <i class="fa-solid fa-location-dot text-muted me-1"></i>
-                            {{ student.city|default:"-" }}
+                            {{ student.province|default:student.city|default:"-" }}
                         </td>
                         <td class="text-center">
                             {% if student.gpa >= 3.5 %}
@@ -336,19 +346,40 @@
                         </td>
                         <td class="text-secondary small text-nowrap">
                             <i class="fa-solid fa-phone text-muted me-1"></i>
-                            {{ student.phone_number|default:"-" }}
+                            {{ student.phone|default:student.phone_number|default:"-" }}
+                        </td>
+                        <td class="text-center text-nowrap">
+                            <div class="d-inline-flex gap-1">
+                                <a href="{% url 'student_update' student.student_id %}"
+                                   class="btn btn-warning btn-sm rounded-2 px-2 py-1"
+                                   title="កែប្រែ">
+                                    <i class="fa-solid fa-pen-to-square"></i> Update
+                                </a>
+
+                                <form method="post"
+                                      action="{% url 'student_delete' student.student_id %}"
+                                      class="d-inline m-0"
+                                      onsubmit="return confirm('តើអ្នកប្រាកដទេថាចង់លុបនិស្សិត {{ student.student_id }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm rounded-2 px-2 py-1"
+                                            title="លុប">
+                                        <i class="fa-solid fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="10">
+                        <td colspan="11">
                             <div class="empty-state">
                                 <div class="empty-icon">
                                     <i class="fa-solid fa-users"></i>
                                 </div>
-                                <h5 class="fw-bold text-dark">មិនទាន់មានទិន្នន័យនិស្សិតនៅឡើយទេ</h5>
+                                <h5 class="fw-bold text-dark">មិនទាន់មានទិន្នន័យនិស្សិតនៅក្នុង Database នៅឡើយទេ</h5>
                                 <p class="text-muted small mb-3">
-                                    សូមចុះឈ្មោះនិស្សិតថ្មី ឬពិនិត្យមើលឯកសារ <code>students.csv</code>។
+                                    សូមចុះឈ្មោះនិស្សិតថ្មី ឬបញ្ចូលទិន្នន័យចូល Database។
                                 </p>
                                 <a href="{% url 'student_register' %}" class="btn btn-primary btn-sm px-3 py-2 rounded-3">
                                     <i class="fa-solid fa-user-plus me-1"></i> ចុះឈ្មោះនិស្សិតថ្មី
@@ -454,3 +485,12 @@
     </div>
 </div>
 {% endblock %}
+```[cite: 6, 12]
+
+### ពាក្យបញ្ជា Push ឡើង GitHub
+បន្ទាប់ពីរក្សាទុក `student_list.html` (ព្រមទាំង `urls.py`, `views.py`, និង `templates/student/update.html`) រួច សូមរត់ក្នុង Terminal៖
+
+```bash
+git add .
+git commit -m "Add Update and Delete buttons to student list"
+git push
