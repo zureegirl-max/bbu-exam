@@ -1,0 +1,23 @@
+student_id,name_kh,name_en,gender,date_of_birth,major,province,gpa,phone
+BBU0001,ចាន់ សុភា,Chan Sophea,Male,2002-03-14,Computer Science,Phnom Penh,3.45,012345601
+BBU0002,សុខ ចន្ថា,Sok Chantha,Female,2003-07-21,Information Technology,Siem Reap,3.80,012345602
+BBU0003,គឹម វិបុល,Kim Vibol,Male,2001-11-02,Software Engineering,Battambang,3.10,012345603
+BBU0004,ហេង ស្រីមុំ,Heng Sreymom,Female,2002-05-30,Business Administration,Kampong Cham,3.65,012345604
+BBU0005,ទេព រតនា,Tep Rathana,Male,2003-01-18,Computer Science,Kandal,2.95,012345605
+BBU0006,ម៉ម សុវណ្ណា,Mom Sovanna,Female,2002-09-09,Accounting,Takeo,3.30,012345606
+BBU0007,លី ដារ៉ា,Ly Dara,Male,2001-12-25,Information Technology,Kampot,3.55,012345607
+BBU0008,វ៉ាន់ ចាន់ថា,Van Chantha,Female,2003-04-12,Marketing,Phnom Penh,3.20,012345608
+BBU0009,ជា វុទ្ធី,Chea Vuthy,Male,2002-08-07,Software Engineering,Kampong Speu,3.75,012345609
+BBU0010,ឈួន សោភា,Chhun Sophea,Female,2002-02-28,Business Administration,Prey Veng,3.00,012345610
+BBU0011,ពេជ្រ សំណាង,Pich Samnang,Male,2001-06-16,Computer Science,Svay Rieng,2.85,012345611
+BBU0012,នូ ស្រីនាង,Nou Sreyneang,Female,2003-10-03,Accounting,Kampong Thom,3.90,012345612
+BBU0013,អ៊ុំ ពិសិដ្ឋ,Um Piseth,Male,2002-01-22,Information Technology,Pursat,3.40,012345613
+BBU0014,ស៊ុន លក្ខិណា,Sun Leakhena,Female,2002-12-11,Marketing,Banteay Meanchey,3.15,012345614
+BBU0015,រ័ត្ន ម៉ូនីរ័ត្ន,Rath Monyrath,Male,2003-03-05,Software Engineering,Phnom Penh,3.60,012345615
+BBU0016,យ៉ែម ចរិយា,Yem Chariya,Female,2001-09-19,Computer Science,Kratie,3.50,012345616
+BBU0017,ប៊ុន រតនៈ,Bun Rattanak,Male,2002-06-27,Business Administration,Siem Reap,2.90,012345617
+BBU0018,សៀង ស្រីលីន,Sieng Sreylin,Female,2003-05-14,Information Technology,Battambang,3.70,012345618
+BBU0019,កែវ មករា,Keo Makara,Male,2002-11-30,Accounting,Kandal,3.25,012345619
+BBU0020,ថោង ចន្ទ្រា,Thong Chandra,Female,2003-08-08,Marketing,Kampong Chhnang,3.85,012345620
+BB0021,Peanh Sokcheat,Peanh Sokcheat,Male,2026-11-01,IT,Siem Reap,3.33,01235662
+BB002២,ស៊ីណារ៉ា ហ្ស៊ូរី,synara zuree,Female,2026-11-01,Management,PUK Hight School,,01235664

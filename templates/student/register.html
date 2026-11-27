@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}ចុះឈ្មោះនិស្សិតថ្មី | BBU Student Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-card {
+        background: #ffffff;
+        border: 1px solid #e6ecf5;
+        border-radius: 18px;
+        box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+    }
+
+    .form-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #1d4ed8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    .form-control,
+    .form-select {
+        border-color: #dce3ee;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13.5px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.12);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">ចុះឈ្មោះនិស្សិតថ្មី (Register New Student)</h4>
+            <p class="text-muted small mb-0">
+                បំពេញព័ត៌មាននិស្សិតដើម្បីរក្សាទុកចូលទៅក្នុងប្រព័ន្ធ (<code>data/students.csv</code>)
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3">
+                <i class="fa-solid fa-house me-1"></i> ទំព័រដើម
+            </a>
+            <a href="{% url 'student_list' %}" class="btn btn-outline-primary btn-sm px-3 py-2 rounded-3 fw-semibold">
+                <i class="fa-solid fa-users me-1"></i> មើលបញ្ជីនិស្សិត
+            </a>
+        </div>
+    </div>
+
+    {% if submitted_student %}
+    <div class="alert alert-success border-0 shadow-sm rounded-3 d-flex align-items-start gap-3 mb-4">
+        <i class="fa-solid fa-circle-check fs-5 mt-1"></i>
+        <div>
+            <div class="fw-bold">បានរក្សាទុកទិន្នន័យនិស្សិតទៅក្នុង students.csv រួចរាល់!</div>
+            <div class="small mt-1">
+                <strong>{{ submitted_student.student_id }}</strong> —
+                {{ submitted_student.name_kh }} ({{ submitted_student.name_en }}) |
+                ជំនាញ៖ {{ submitted_student.major }} | GPA: {{ submitted_student.gpa }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="register-card p-4 p-md-5">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-section-title">
+                <i class="fa-solid fa-id-card me-1"></i> ព័ត៌មានផ្ទាល់ខ្លួននិស្សិត
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label">Student ID <span class="text-danger">*</span></label>
+                    <input type="text" name="student_id" class="form-control font-mono-tech" placeholder="ឧទាហរណ៍៖ BBU0021" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">ឈ្មោះខ្មែរ (name_kh) <span class="text-danger">*</span></label>
+                    <input type="text" name="name_kh" class="form-control" placeholder="បញ្ចូលឈ្មោះជាភាសាខ្មែរ" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">ឈ្មោះអង់គ្លេស (name_en) <span class="text-danger">*</span></label>
+                    <input type="text" name="name_en" class="form-control" placeholder="Enter full name in English" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">ភេទ (gender) <span class="text-danger">*</span></label>
+                    <select name="gender" class="form-select" required>
+                        <option value="Male">Male (ប្រុស)</option>
+                        <option value="Female">Female (ស្រី)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">ថ្ងៃខែឆ្នាំកំណើត (date_of_birth) <span class="text-danger">*</span></label>
+                    <input type="date" name="date_of_birth" class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">លេខទូរស័ព្ទ (phone) <span class="text-danger">*</span></label>
+                    <input type="text" name="phone" class="form-control font-mono-tech" placeholder="012345621" required>
+                </div>
+            </div>
+
+            <div class="form-section-title">
+                <i class="fa-solid fa-graduation-cap me-1"></i> ព័ត៌មានសិក្សា និងទីលំនៅ
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="majorSelect">ជំនាញ (major) <span class="text-danger">*</span></label>
+                    <select id="majorSelect" name="major" class="form-select" required>
+                        <option value="" selected disabled hidden>-- ជ្រើសរើសជំនាញ --</option>
+                        <option value="Computer Science">Computer Science (វិទ្យាសាស្ត្រកុំព្យូទ័រ)</option>
+                        <option value="Information Technology">Information Technology (បច្ចេកវិទ្យាព័ត៌មាន)</option>
+                        <option value="Software Engineering">Software Engineering (វិស្វកម្មសូហ្វវែរ)</option>
+                        <option value="Accounting">Accounting (គណនេយ្យ)</option>
+                        <option value="Finance and Banking">Finance and Banking (ហិរញ្ញវត្ថុ និងធនាគារ)</option>
+                        <option value="Management">Management (គ្រប់គ្រង)</option>
+                        <option value="Marketing">Marketing (ទីផ្សារ)</option>
+                        <option value="English Language">English Language (ភាសាអង់គ្លេស)</option>
+                      <option value="Law">Law (នីតិសាស្ត្រ)</option>
+                </select>
+            </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">ខេត្ត/រាជធានី (province) <span class="text-danger">*</span></label>
+                    <input type="text" name="province" class="form-control" placeholder="Phnom Penh" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">GPA (0.00 - 4.00) <span class="text-danger">*</span></label>
+                    <input type="number" step="0.01" min="0" max="4" name="gpa" class="form-control font-mono-tech" placeholder="3.50" required>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+                <button type="reset" class="btn btn-light border px-4 py-2 rounded-3">
+                    <i class="fa-solid fa-rotate-left me-1"></i> សម្អាតទម្រង់
+                </button>
+                <button type="submit" class="btn btn-primary px-4 py-2 rounded-3 fw-semibold">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> រក្សាទុក
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

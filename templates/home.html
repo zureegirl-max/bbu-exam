@@ -1,0 +1,695 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}ទំព័រដើម | BBU Student Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-home {
+        width: 100%;
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .page-heading h2 {
+        font-weight: 800;
+        font-size: 21px;
+        margin: 0 0 4px;
+        color: #162033;
+    }
+
+    .page-heading p {
+        color: #7c899e;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .page-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .page-date {
+        background: #ffffff;
+        border: 1px solid #e6ecf5;
+        border-radius: 10px;
+        padding: 9px 14px;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* Hero Slider */
+    .welcome-banner {
+        position: relative;
+        min-height: 350px;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #0f294d;
+        isolation: isolate;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .banner-slides,
+    .banner-slide {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .banner-slide {
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0;
+        transform: scale(1.04);
+        transition: opacity 1s ease, transform 5.5s ease;
+    }
+
+    .banner-slide.active {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .banner-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(
+            90deg,
+            rgba(9, 25, 52, 0.92) 0%,
+            rgba(12, 37, 77, 0.76) 58%,
+            rgba(12, 37, 77, 0.28) 100%
+        );
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 2;
+        padding: 40px 44px;
+        max-width: 660px;
+        color: #ffffff;
+    }
+
+    .welcome-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+        padding: 6px 13px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        margin-bottom: 16px;
+    }
+
+    .welcome-content h3 {
+        color: #ffffff;
+        font-size: clamp(22px, 2.8vw, 31px);
+        line-height: 1.45;
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
+
+    .welcome-content p {
+        color: rgba(255, 255, 255, 0.86);
+        font-size: 13.8px;
+        line-height: 1.8;
+        max-width: 540px;
+        margin-bottom: 22px;
+    }
+
+    .welcome-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .welcome-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: #ffffff;
+        color: #1d4ed8;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 700;
+        transition: all 0.22s ease;
+    }
+
+    .welcome-btn:hover {
+        background: #eff6ff;
+        color: #1e40af;
+        transform: translateY(-2px);
+    }
+
+    .welcome-btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        transition: all 0.22s ease;
+    }
+
+    .welcome-btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+    }
+
+    .slider-arrow {
+        position: absolute;
+        z-index: 3;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 38px;
+        height: 38px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 50%;
+        background: rgba(15, 23, 42, 0.35);
+        color: #ffffff;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .slider-arrow:hover {
+        background: #ffffff;
+        color: #1d4ed8;
+    }
+
+    .slider-prev {
+        left: 14px;
+    }
+
+    .slider-next {
+        right: 14px;
+    }
+
+    .slider-indicators {
+        position: absolute;
+        z-index: 3;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 7px;
+    }
+
+    .slider-dot {
+        width: 8px;
+        height: 8px;
+        padding: 0;
+        border: none;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.45);
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+    .slider-dot.active {
+        width: 24px;
+        background: #ffffff;
+    }
+
+    /* Database Summary */
+    .database-summary {
+        height: 100%;
+        background: #ffffff;
+        border: 1px solid #e6ecf5;
+        border-radius: 18px;
+        padding: 26px 24px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+    .database-icon {
+        width: 56px;
+        height: 56px;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 22px;
+        margin-bottom: 12px;
+    }
+
+    .database-number {
+        font-size: clamp(34px, 4vw, 46px);
+        font-weight: 800;
+        color: #1e3a8a;
+        margin: 6px 0;
+        line-height: 1.1;
+    }
+
+    .database-title {
+        font-size: 12.5px;
+        color: #7c899e;
+    }
+
+    .database-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #dcfce7;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 10.5px;
+        font-weight: 700;
+        margin-top: 14px;
+    }
+
+    /* Section Header & Stat Cards */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 28px 0 16px;
+        gap: 10px;
+    }
+
+    .section-title {
+        font-size: 16.5px;
+        font-weight: 800;
+        color: #162033;
+        margin: 0;
+    }
+
+    .section-title i {
+        color: #2563eb;
+        margin-right: 8px;
+    }
+
+    .section-caption {
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .stat-card {
+        height: 100%;
+        padding: 22px;
+        background: #ffffff;
+        border: 1px solid #e6ecf5;
+        border-radius: 16px;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, 0.035);
+        transition: all 0.22s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.065);
+        border-color: #cbd5e1;
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .stat-label {
+        font-size: 11.5px;
+        color: #7c899e;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+    }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    .stat-blue {
+        color: #2563eb;
+        background: #eff6ff;
+    }
+
+    .stat-green {
+        color: #16a34a;
+        background: #f0fdf4;
+    }
+
+    .stat-indigo {
+        color: #4f46e5;
+        background: #eef2ff;
+    }
+
+    .stat-value {
+        font-size: 27px;
+        font-weight: 800;
+        color: #162033;
+        margin-top: 14px;
+        margin-bottom: 2px;
+    }
+
+    .stat-note {
+        font-size: 11.5px;
+        color: #94a3b8;
+    }
+
+    .stat-footer {
+        border-top: 1px solid #f1f5f9;
+        margin-top: 16px;
+        padding-top: 12px;
+    }
+
+    .stat-link {
+        color: #2563eb;
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+
+    .stat-link:hover {
+        color: #1d4ed8;
+    }
+
+    /* Quick Access */
+    .quick-access {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+        border: 1px solid #dbeafe;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-top: 24px;
+    }
+
+    .quick-access h6 {
+        font-weight: 800;
+        font-size: 14.5px;
+        margin-bottom: 4px;
+        color: #162033;
+    }
+
+    .quick-access p {
+        color: #64748b;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .quick-btn {
+        background: #2563eb;
+        color: #ffffff;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+    }
+
+    .quick-btn:hover {
+        background: #1d4ed8;
+        color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+        .welcome-banner {
+            min-height: 360px;
+        }
+
+        .welcome-content {
+            padding: 28px 22px;
+        }
+
+        .quick-access {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-home">
+    <!-- Page Heading -->
+    <div class="page-heading">
+        <div>
+            <h2>Dashboard Overview</h2>
+            <p>សូមស្វាគមន៍មកកាន់ប្រព័ន្ធគ្រប់គ្រងព័ត៌មាននិស្សិត BBU</p>
+        </div>
+
+        <div class="page-actions">
+            <a href="{% url 'student_register' %}" class="btn btn-primary btn-sm px-3 py-2 rounded-3 fw-semibold">
+                <i class="fa-solid fa-user-plus me-1"></i>
+                ចុះឈ្មោះនិស្សិតថ្មី
+            </a>
+            <div class="page-date">
+                <i class="fa-regular fa-calendar me-1 text-primary"></i>
+                STUDENT MANAGEMENT SYSTEM
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Slider + Database Summary -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="welcome-banner h-100">
+                <div class="banner-slides">
+                    <div class="banner-slide active"
+                         style="background-image: url('{% static 'images/university1.jpg' %}');"></div>
+                    <div class="banner-slide"
+                         style="background-image: url('{% static 'images/university2.jpg' %}');"></div>
+                    <div class="banner-slide"
+                         style="background-image: url('{% static 'images/university3.jpg' %}');"></div>
+                </div>
+
+                <div class="banner-overlay"></div>
+
+                <div class="welcome-content">
+                    <div class="welcome-label">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        BBU DIGITAL UNIVERSITY
+                    </div>
+
+                    <h3>
+                        សូមស្វាគមន៍មកកាន់<br>
+                        ប្រព័ន្ធគ្រប់គ្រងព័ត៌មាននិស្សិត
+                    </h3>
+
+                    <p>
+                        ប្រព័ន្ធគ្រប់គ្រង និងស្វែងរកព័ត៌មាននិស្សិត ព្រមទាំងការចុះឈ្មោះនិស្សិតថ្មី
+                        យ៉ាងរហ័ស និងមានសុវត្ថិភាពសម្រាប់សាកលវិទ្យាល័យ បៀលប្រាយ។
+                    </p>
+
+                    <div class="welcome-actions">
+                        <a href="{% url 'student_list' %}" class="welcome-btn">
+                            <i class="fa-solid fa-users"></i>
+                            មើលបញ្ជីនិស្សិត
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        <a href="{% url 'student_register' %}" class="welcome-btn-ghost">
+                            <i class="fa-solid fa-user-plus"></i>
+                            ចុះឈ្មោះថ្មី
+                        </a>
+                    </div>
+                </div>
+
+                <button type="button" class="slider-arrow slider-prev" onclick="changeSlide(-1)" aria-label="Previous image">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button type="button" class="slider-arrow slider-next" onclick="changeSlide(1)" aria-label="Next image">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+
+                <div class="slider-indicators">
+                    <button type="button" class="slider-dot active" onclick="goToSlide(0)" aria-label="Slide 1"></button>
+                    <button type="button" class="slider-dot" onclick="goToSlide(1)" aria-label="Slide 2"></button>
+                    <button type="button" class="slider-dot" onclick="goToSlide(2)" aria-label="Slide 3"></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="database-summary">
+                <div class="database-icon">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+                <div class="text-muted small fw-semibold">DATABASE OVERVIEW</div>
+                <div class="database-number font-mono-tech">
+                    {{ total_students|intcomma|default:0 }}
+                </div>
+                <div class="fw-bold">និស្សិតសរុបក្នុងប្រព័ន្ធ</div>
+                <div class="database-title mt-1">Total Registered Students</div>
+                <div class="database-status">
+                    <i class="fa-solid fa-circle-check"></i>
+                    DATABASE ACTIVE
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="section-header">
+        <h5 class="section-title">
+            <i class="fa-solid fa-chart-column"></i>
+            ស្ថិតិទូទៅ
+        </h5>
+        <span class="section-caption">SYSTEM STATISTICS</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-top">
+                        <div class="stat-label">TOTAL STUDENTS</div>
+                        <div class="stat-icon stat-blue">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value font-mono-tech">
+                        {{ total_students|intcomma|default:0 }}
+                    </div>
+                    <div class="stat-note">ចំនួននិស្សិតដែលបានចុះឈ្មោះសរុប</div>
+                </div>
+                <div class="stat-footer">
+                    <a href="{% url 'student_list' %}" class="stat-link">
+                        មើលបញ្ជីនិស្សិត <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-top">
+                        <div class="stat-label">NEW REGISTRATION</div>
+                        <div class="stat-icon stat-green">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">ចុះឈ្មោះថ្មី</div>
+                    <div class="stat-note">បន្ថែមទិន្នន័យនិស្សិតចូលក្នុងប្រព័ន្ធ</div>
+                </div>
+                <div class="stat-footer">
+                    <a href="{% url 'student_register' %}" class="stat-link">
+                        បើកទម្រង់ចុះឈ្មោះ <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-top">
+                        <div class="stat-label">ACADEMIC PORTAL</div>
+                        <div class="stat-icon stat-indigo">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">BBU</div>
+                    <div class="stat-note">Build Bright University</div>
+                </div>
+                <div class="stat-footer">
+                    <a href="{% url 'student_list' %}" class="stat-link">
+                        ពិនិត្យព័ត៌មានលម្អិត <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Access -->
+    <div class="quick-access">
+        <div>
+            <h6>
+                <i class="fa-solid fa-rocket text-primary me-2"></i>
+                ត្រៀមខ្លួនរួចរាល់សម្រាប់ការគ្រប់គ្រងទិន្នន័យនិស្សិត?
+            </h6>
+            <p>ចូលទៅកាន់បញ្ជីនិស្សិត ឬចុះឈ្មោះនិស្សិតថ្មីដោយផ្ទាល់។</p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'student_list' %}" class="quick-btn">
+                ចូលទៅកាន់ Student List <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const slides = document.querySelectorAll(".banner-slide");
+        const dots = document.querySelectorAll(".slider-dot");
+        if (!slides.length) return;
+
+        let currentSlide = 0;
+        let slideTimer;
+
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove("active"));
+            dots.forEach(dot => dot.classList.remove("active"));
+
+            currentSlide = (index + slides.length) % slides.length;
+            slides[currentSlide].classList.add("active");
+            if (dots[currentSlide]) {
+                dots[currentSlide].classList.add("active");
+            }
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+            resetTimer();
+        }
+
+        function goToSlide(index) {
+            showSlide(index);
+            resetTimer();
+        }
+
+        function resetTimer() {
+            clearInterval(slideTimer);
+            slideTimer = setInterval(nextSlide, 3000);
+        }
+
+        window.changeSlide = changeSlide;
+        window.goToSlide = goToSlide;
+        resetTimer();
+    });
+</script>
+{% endblock %}

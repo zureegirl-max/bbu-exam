@@ -1,0 +1,456 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}បញ្ជីព័ត៌មាននិស្សិត | BBU Student Directory{% endblock %}
+
+{% block extra_css %}
+<style>
+    .student-page {
+        color: #1e293b;
+    }
+
+    .student-page .page-heading {
+        font-size: 1.38rem;
+        font-weight: 800;
+        color: #162033;
+    }
+
+    .student-page .page-subtitle {
+        color: #7c899e;
+        font-size: 0.86rem;
+    }
+
+    .student-page .directory-card {
+        background: #ffffff;
+        border: 1px solid #e6ecf5;
+        border-radius: 16px;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, 0.035);
+    }
+
+    .student-page .total-badge {
+        background: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #dbeafe;
+        font-weight: 700;
+        font-size: 0.82rem;
+    }
+
+    .student-page .toolbar-label {
+        color: #64748b;
+        font-size: 0.85rem;
+    }
+
+    .student-page .form-select,
+    .student-page .form-control {
+        border-color: #dce3ee;
+        border-radius: 9px;
+    }
+
+    .student-page .form-select:focus,
+    .student-page .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.1);
+    }
+
+    .student-page .student-table {
+        min-width: 1200px;
+        margin-bottom: 0;
+    }
+
+    .student-page .student-table thead th {
+        background: #f8fafc;
+        color: #475569;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+        padding: 14px 13px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .student-page .student-table tbody td {
+        padding: 13px;
+        border-color: #f1f5f9;
+        font-size: 0.85rem;
+        vertical-align: middle;
+    }
+
+    .student-page .student-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .student-page .student-id {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 7px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 0.78rem;
+        font-weight: 700;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .student-page .major-badge {
+        display: inline-block;
+        background: #eff6ff;
+        color: #1d4ed8;
+        padding: 4px 10px;
+        border-radius: 7px;
+        font-size: 0.77rem;
+        font-weight: 600;
+    }
+
+    .student-page .gender-badge {
+        display: inline-block;
+        min-width: 60px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 600;
+    }
+
+    .student-page .gender-male {
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+
+    .student-page .gender-female {
+        background: #fce7f3;
+        color: #be185d;
+    }
+
+    .student-page .gender-other {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+    .student-page .gpa-badge {
+        display: inline-block;
+        min-width: 46px;
+        padding: 4px 8px;
+        border-radius: 7px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .student-page .gpa-high {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .student-page .gpa-good {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .student-page .gpa-low {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .student-page .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+    }
+
+    .student-page .empty-icon {
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+        background: #eff6ff;
+        color: #60a5fa;
+        font-size: 1.8rem;
+    }
+
+    .student-page .pagination {
+        gap: 4px;
+    }
+
+    .student-page .pagination .page-link {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        color: #475569;
+        padding: 6px 11px;
+        font-size: 0.82rem;
+    }
+
+    .student-page .pagination .page-item.active .page-link {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff;
+    }
+
+    .student-page .table-footer {
+        background: #ffffff;
+        border-top: 1px solid #eef2f7;
+        padding: 16px 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="student-page">
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="fa-solid fa-address-book text-primary fs-5"></i>
+                <h3 class="page-heading mb-0">បញ្ជីព័ត៌មាននិស្សិត</h3>
+            </div>
+            <p class="page-subtitle mb-0">
+                Student Information Directory | គ្រប់គ្រងព័ត៌មាននិស្សិត BBU
+            </p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="total-badge rounded-pill px-3 py-2">
+                <i class="fa-solid fa-users me-1"></i>
+                និស្សិតសរុប៖ {{ total_students|default:students.paginator.count|intcomma }} នាក់
+            </span>
+
+            <a href="{% url 'student_register' %}" class="btn btn-primary btn-sm rounded-3 px-3 py-2 fw-semibold">
+                <i class="fa-solid fa-user-plus me-1"></i>
+                ចុះឈ្មោះនិស្សិត
+            </a>
+
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm rounded-3 px-3 py-2">
+                <i class="fa-solid fa-house me-1"></i>
+                ទំព័រដើម
+            </a>
+        </div>
+    </div>
+
+    <!-- Table Controls -->
+    <div class="directory-card p-3 mb-3">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-7">
+                <div class="toolbar-label">
+                    <i class="fa-solid fa-layer-group text-primary me-1"></i>
+                    កំពុងបង្ហាញ
+                    <strong class="text-dark">{{ students.start_index|intcomma }}</strong>
+                    ដល់
+                    <strong class="text-dark">{{ students.end_index|intcomma }}</strong>
+                    នៃ
+                    <strong class="text-dark">{{ total_students|default:students.paginator.count|intcomma }}</strong>
+                    នាក់
+                    <span class="mx-1">|</span>
+                    ទំព័រ
+                    <strong class="text-primary">{{ students.number|intcomma }}</strong>
+                    /
+                    {{ paginator.num_pages|intcomma }}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <form method="get" class="d-flex justify-content-lg-end align-items-center gap-2">
+                    <label for="perPageSelect" class="toolbar-label text-nowrap mb-0">
+                        បង្ហាញក្នុងមួយទំព័រ
+                    </label>
+                    <select id="perPageSelect"
+                            name="per_page"
+                            class="form-select form-select-sm"
+                            style="width: 110px;"
+                            onchange="this.form.submit()">
+                        <option value="25" {% if per_page == 25 %}selected{% endif %}>25 នាក់</option>
+                        <option value="50" {% if per_page == 50 %}selected{% endif %}>50 នាក់</option>
+                        <option value="100" {% if per_page == 100 %}selected{% endif %}>100 នាក់</option>
+                        <option value="200" {% if per_page == 200 %}selected{% endif %}>200 នាក់</option>
+                    </select>
+                    <input type="hidden" name="page" value="1">
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Table -->
+    <div class="directory-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle student-table">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 65px;">ល.រ</th>
+                        <th>អត្តលេខ</th>
+                        <th>ឈ្មោះខ្មែរ</th>
+                        <th>ឈ្មោះឡាតាំង</th>
+                        <th class="text-center">ភេទ</th>
+                        <th>ថ្ងៃខែឆ្នាំកំណើត</th>
+                        <th>ជំនាញ</th>
+                        <th>រាជធានី/ខេត្ត</th>
+                        <th class="text-center">GPA</th>
+                        <th>លេខទូរស័ព្ទ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td class="text-center text-muted fw-semibold">
+                            {{ students.start_index|add:forloop.counter0|intcomma }}
+                        </td>
+                        <td>
+                            <span class="student-id">{{ student.student_id }}</span>
+                        </td>
+                        <td class="fw-bold text-dark">
+                            {{ student.khmer_name }}
+                        </td>
+                        <td class="text-secondary">
+                            {{ student.english_name }}
+                        </td>
+                        <td class="text-center">
+                            {% if student.gender == 'M' or student.gender == 'Male' or student.gender == 'ប្រុស' %}
+                                <span class="gender-badge gender-male">
+                                    <i class="fa-solid fa-mars me-1"></i> ប្រុស
+                                </span>
+                            {% elif student.gender == 'F' or student.gender == 'Female' or student.gender == 'ស្រី' %}
+                                <span class="gender-badge gender-female">
+                                    <i class="fa-solid fa-venus me-1"></i> ស្រី
+                                </span>
+                            {% else %}
+                                <span class="gender-badge gender-other">
+                                    {{ student.gender|default:"-" }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-secondary small text-nowrap">
+                            <i class="fa-regular fa-calendar text-muted me-1"></i>
+                            {{ student.date_of_birth|date:"d-m-Y"|default:student.date_of_birth|default:"-" }}
+                        </td>
+                        <td>
+                            <span class="major-badge">{{ student.major|default:"-" }}</span>
+                        </td>
+                        <td class="text-secondary">
+                            <i class="fa-solid fa-location-dot text-muted me-1"></i>
+                            {{ student.city|default:"-" }}
+                        </td>
+                        <td class="text-center">
+                            {% if student.gpa >= 3.5 %}
+                                <span class="gpa-badge gpa-high">{{ student.gpa }}</span>
+                            {% elif student.gpa >= 3.0 %}
+                                <span class="gpa-badge gpa-good">{{ student.gpa }}</span>
+                            {% else %}
+                                <span class="gpa-badge gpa-low">{{ student.gpa }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-secondary small text-nowrap">
+                            <i class="fa-solid fa-phone text-muted me-1"></i>
+                            {{ student.phone_number|default:"-" }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10">
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <i class="fa-solid fa-users"></i>
+                                </div>
+                                <h5 class="fw-bold text-dark">មិនទាន់មានទិន្នន័យនិស្សិតនៅឡើយទេ</h5>
+                                <p class="text-muted small mb-3">
+                                    សូមចុះឈ្មោះនិស្សិតថ្មី ឬពិនិត្យមើលឯកសារ <code>students.csv</code>។
+                                </p>
+                                <a href="{% url 'student_register' %}" class="btn btn-primary btn-sm px-3 py-2 rounded-3">
+                                    <i class="fa-solid fa-user-plus me-1"></i> ចុះឈ្មោះនិស្សិតថ្មី
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if paginator.num_pages > 1 %}
+        <div class="table-footer">
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-center gap-3">
+                <div class="small text-muted text-nowrap">
+                    <i class="fa-regular fa-file-lines me-1"></i>
+                    ទំព័រ <strong class="text-primary">{{ students.number|intcomma }}</strong>
+                    នៃ <strong>{{ paginator.num_pages|intcomma }}</strong>
+                </div>
+
+                <nav aria-label="Student pagination">
+                    <ul class="pagination pagination-sm mb-0 flex-wrap">
+                        {% if students.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1&per_page={{ per_page }}" title="ទំព័រដំបូង">
+                                    <i class="fa-solid fa-angles-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ students.previous_page_number }}&per_page={{ per_page }}">
+                                    <i class="fa-solid fa-chevron-left me-1"></i> មុន
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="fa-solid fa-angles-left"></i></span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link">មុន</span>
+                            </li>
+                        {% endif %}
+
+                        {% for page_num in page_range %}
+                            {% if page_num == paginator.ELLIPSIS or page_num == '…' %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">…</span>
+                                </li>
+                            {% elif page_num == students.number %}
+                                <li class="page-item active" aria-current="page">
+                                    <span class="page-link fw-bold">{{ page_num|intcomma }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_num }}&per_page={{ per_page }}">
+                                        {{ page_num|intcomma }}
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if students.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ students.next_page_number }}&per_page={{ per_page }}">
+                                    បន្ទាប់ <i class="fa-solid fa-chevron-right ms-1"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ paginator.num_pages }}&per_page={{ per_page }}" title="ទំព័រចុងក្រោយ">
+                                    <i class="fa-solid fa-angles-right"></i>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">បន្ទាប់</span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="fa-solid fa-angles-right"></i></span>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+
+                <form method="get" class="d-flex align-items-center gap-2">
+                    <input type="hidden" name="per_page" value="{{ per_page }}">
+                    <label for="jumpPage" class="small text-muted text-nowrap mb-0">ទៅកាន់ទំព័រ៖</label>
+                    <input type="number"
+                           id="jumpPage"
+                           name="page"
+                           min="1"
+                           max="{{ paginator.num_pages }}"
+                           value="{{ students.number }}"
+                           class="form-control form-control-sm text-center"
+                           style="width: 75px;"
+                           required>
+                    <button type="submit" class="btn btn-primary btn-sm rounded-2">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
