@@ -1,73 +1,15 @@
-import csv
-from pathlib import Path
-from django.conf import settings
+from datetime import date
+from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.paginator import Paginator
-from django.shortcuts import redirect, render
+from django.db import IntegrityError
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-try:
-    from .models import Student
-except Exception:
-    Student = None
-
-
-def _get_csv_path() -> Path:
-    return Path(settings.BASE_DIR) / "data" / "students.csv"
-
-
-def _load_students_from_csv() -> list[dict]:
-    csv_path = _get_csv_path()
-    if not csv_path.exists():
-        return []
-
-    students = []
-    with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            gpa_raw = row.get("gpa", "")
-            try:
-                gpa_val = float(gpa_raw) if gpa_raw != "" else 0.0
-            except ValueError:
-                gpa_val = 0.0
-
-            students.append({
-                "student_id": row.get("student_id", ""),
-                "khmer_name": row.get("name_kh") or row.get("khmer_name") or "",
-                "english_name": row.get("name_en") or row.get("english_name") or "",
-                "gender": row.get("gender", ""),
-                "date_of_birth": row.get("date_of_birth", ""),
-                "major": row.get("major", ""),
-                "city": row.get("province") or row.get("city") or "",
-                "gpa": gpa_val,
-                "phone_number": row.get("phone") or row.get("phone_number") or "",
-            })
-    return students
-
-
-def _append_student_to_csv(data: dict) -> None:
-    csv_path = _get_csv_path()
-    csv_path.parent.mkdir(parents=True, exist_ok=True)
-    fieldnames = [
-        "student_id",
-        "name_kh",
-        "name_en",
-        "gender",
-        "date_of_birth",
-        "major",
-        "province",
-        "gpa",
-        "phone",
-    ]
-    file_exists = csv_path.exists() and csv_path.stat().st_size > 0
-    with csv_path.open("a", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        if not file_exists:
-            writer.writeheader()
-        writer.writerow(data)
+from .models import Student
 
 
 def _build_page_range(paginator, current_page):
@@ -88,10 +30,29 @@ def _build_page_range(paginator, current_page):
     return pages
 
 
+def _parse_gpa(raw_value: str) -> Decimal:
+    raw = (raw_value or "").strip()
+    if not raw:
+        return Decimal("0.00")
+    try:
+        return Decimal(raw)
+    except InvalidOperation:
+        return Decimal("0.00")
+
+
+def _parse_dob(raw_value: str):
+    raw = (raw_value or "").strip()
+    if not raw:
+        return None
+    try:
+        return date.fromisoformat(raw)
+    except ValueError:
+        return None
+
+
 @login_required
 def home(request):
-    total_students = len(_load_students_from_csv())
-
+    total_students = Student.objects.count()
     return render(request, "home.html", {
         "total_students": total_students,
     })
@@ -99,7 +60,7 @@ def home(request):
 
 @login_required
 def student_list(request):
-    all_students = _load_students_from_csv()
+    all_students = Student.objects.all()
 
     try:
         per_page = int(request.GET.get("per_page", 25))
@@ -126,24 +87,98 @@ def student_register(request):
     submitted_student = None
 
     if request.method == "POST":
-        student_data = {
-            "student_id": request.POST.get("student_id", "").strip(),
-            "name_kh": request.POST.get("name_kh", "").strip(),
-            "name_en": request.POST.get("name_en", "").strip(),
-            "gender": request.POST.get("gender", "").strip(),
-            "date_of_birth": request.POST.get("date_of_birth", "").strip(),
-            "major": request.POST.get("major", "").strip(),
-            "province": request.POST.get("province", "").strip(),
-            "gpa": request.POST.get("gpa", "").strip(),
-            "phone": request.POST.get("phone", "").strip(),
-        }
-        _append_student_to_csv(student_data)
-        submitted_student = student_data
-        messages.success(request, f"បានរក្សាទុកនិស្សិត {student_data['student_id']} ចូលក្នុង CSV រួចរាល់។")
+        student_id = request.POST.get("student_id", "").strip()
+        name_kh = request.POST.get("name_kh", "").strip()
+        name_en = request.POST.get("name_en", "").strip()
+        gender = request.POST.get("gender", "").strip()
+        dob = _parse_dob(request.POST.get("date_of_birth", ""))
+        major = request.POST.get("major", "").strip()
+        province = request.POST.get("province", "").strip()
+        gpa = _parse_gpa(request.POST.get("gpa", ""))
+        phone = request.POST.get("phone", "").strip()
+
+        if dob is None:
+            messages.error(request, "សូមបញ្ចូលថ្ងៃខែឆ្នាំកំណើតឱ្យត្រឹមត្រូវ។")
+        else:
+            try:
+                submitted_student = Student.objects.create(
+                    student_id=student_id,
+                    name_kh=name_kh,
+                    name_en=name_en,
+                    gender=gender,
+                    date_of_birth=dob,
+                    major=major,
+                    province=province,
+                    gpa=gpa,
+                    phone=phone,
+                )
+                messages.success(
+                    request,
+                    f"បានរក្សាទុកនិស្សិត {student_id} ចូលក្នុង Database រួចរាល់។",
+                )
+            except IntegrityError:
+                messages.error(
+                    request,
+                    f"អត្តលេខនិស្សិត {student_id} មានរួចហើយក្នុង Database។",
+                )
 
     return render(request, "student/register.html", {
         "submitted_student": submitted_student,
     })
+
+
+@login_required
+def student_update(request, student_id):
+    student = get_object_or_404(Student, student_id=student_id)
+
+    if request.method == "POST":
+        new_student_id = request.POST.get("student_id", student.student_id).strip()
+        name_kh = request.POST.get("name_kh", "").strip()
+        name_en = request.POST.get("name_en", "").strip()
+        gender = request.POST.get("gender", "").strip()
+        dob = _parse_dob(request.POST.get("date_of_birth", ""))
+        major = request.POST.get("major", "").strip()
+        province = request.POST.get("province", "").strip()
+        gpa = _parse_gpa(request.POST.get("gpa", ""))
+        phone = request.POST.get("phone", "").strip()
+
+        if dob is None:
+            messages.error(request, "សូមបញ្ចូលថ្ងៃខែឆ្នាំកំណើតឱ្យត្រឹមត្រូវ។")
+        else:
+            try:
+                student.student_id = new_student_id
+                student.name_kh = name_kh
+                student.name_en = name_en
+                student.gender = gender
+                student.date_of_birth = dob
+                student.major = major
+                student.province = province
+                student.gpa = gpa
+                student.phone = phone
+                student.save()
+                messages.success(
+                    request,
+                    f"បានកែប្រែព័ត៌មាននិស្សិត {student.student_id} រួចរាល់។",
+                )
+                return redirect("student_list")
+            except IntegrityError:
+                messages.error(
+                    request,
+                    f"អត្តលេខ {new_student_id} កំពុងប្រើដោយនិស្សិតផ្សេង។",
+                )
+
+    return render(request, "student/update.html", {
+        "student": student,
+    })
+
+
+@require_POST
+@login_required
+def student_delete(request, student_id):
+    student = get_object_or_404(Student, student_id=student_id)
+    student.delete()
+    messages.success(request, f"បានលុបនិស្សិត {student_id} ចេញពី Database រួចរាល់។")
+    return redirect("student_list")
 
 
 def user_login(request):
