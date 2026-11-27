@@ -90,13 +90,7 @@ def _build_page_range(paginator, current_page):
 
 @login_required
 def home(request):
-    if Student is not None:
-        try:
-            total_students = Student.objects.count()
-        except Exception:
-            total_students = len(_load_students_from_csv())
-    else:
-        total_students = len(_load_students_from_csv())
+    total_students = len(_load_students_from_csv())
 
     return render(request, "home.html", {
         "total_students": total_students,
